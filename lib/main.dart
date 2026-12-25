@@ -4,283 +4,247 @@ void main() {
   runApp(const VibeSocialApp());
 }
 
-class VibeSocialApp extends StatefulWidget {
+const Color vibeBlack = Color(0xFF090711);
+const Color vibeSurface = Color(0xFF171222);
+const Color vibePurple = Color(0xFF9B5CFF);
+const Color vibeLightPurple = Color(0xFFC7A4FF);
+
+class VibeSocialApp extends StatelessWidget {
   const VibeSocialApp({super.key});
 
   @override
-  State<VibeSocialApp> createState() => _VibeSocialAppState();
-}
-
-class _VibeSocialAppState extends State<VibeSocialApp> {
-  ThemeMode _themeMode = ThemeMode.system;
-
-  void _toggleTheme() {
-    setState(() {
-      _themeMode = _themeMode == ThemeMode.dark
-          ? ThemeMode.light
-          : ThemeMode.dark;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF6750A4);
     return MaterialApp(
-      title: 'VIBE-Social',
       debugShowCheckedModeBanner: false,
-      themeMode: _themeMode,
+      title: 'VIBE-Social',
       theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: seed),
-        scaffoldBackgroundColor: const Color(0xFFF8F7FC),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.dark,
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: vibeBlack,
+        colorScheme: const ColorScheme.dark(
+          primary: vibePurple,
+          secondary: vibeLightPurple,
+          surface: vibeSurface,
         ),
+        useMaterial3: true,
       ),
-      home: VibeHomePage(
-        isDark: _themeMode == ThemeMode.dark,
-        onToggleTheme: _toggleTheme,
-      ),
+      home: const WelcomeScreen(),
     );
   }
 }
 
-class VibeHomePage extends StatefulWidget {
-  const VibeHomePage({
-    super.key,
-    required this.isDark,
-    required this.onToggleTheme,
-  });
-
-  final bool isDark;
-  final VoidCallback onToggleTheme;
-
-  @override
-  State<VibeHomePage> createState() => _VibeHomePageState();
-}
-
-class _VibeHomePageState extends State<VibeHomePage> {
-  int _selectedIndex = 0;
-
-  static const _tabs = [
-    _TabInfo('Home', Icons.home_rounded),
-    _TabInfo('Discover', Icons.explore_rounded),
-    _TabInfo('Create', Icons.add_box_rounded),
-    _TabInfo('Inbox', Icons.chat_bubble_rounded),
-    _TabInfo('Profile', Icons.person_rounded),
-  ];
+class WelcomeScreen extends StatelessWidget {
+  const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final tab = _tabs[_selectedIndex];
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'VIBE-Social',
-          style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.5),
-        ),
-        actions: [
-          IconButton(
-            tooltip: widget.isDark ? 'Switch to light mode' : 'Switch to dark mode',
-            onPressed: widget.onToggleTheme,
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-          ),
-          const SizedBox(width: 6),
-        ],
-      ),
-      body: _selectedIndex == 0
-          ? const _HomeFeed()
-          : _PlaceholderPage(title: tab.label, icon: tab.icon),
-      floatingActionButton: _selectedIndex == 0
-          ? FloatingActionButton(
-              onPressed: () => setState(() => _selectedIndex = 2),
-              child: const Icon(Icons.add),
-            )
-          : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
-        destinations: _tabs
-            .map((tab) => NavigationDestination(
-                  icon: Icon(tab.icon),
-                  label: tab.label,
-                ))
-            .toList(),
-      ),
-    );
-  }
-}
-
-class _HomeFeed extends StatelessWidget {
-  const _HomeFeed();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-      children: [
-        Text(
-          'Your world. Your people. Your VIBE.',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Connect, share videos, discover music and create together.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: 20),
-        SizedBox(
-          height: 94,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: const [
-              _StoryBubble(label: 'Your story', icon: Icons.add),
-              _StoryBubble(label: 'Music', icon: Icons.music_note),
-              _StoryBubble(label: 'Creators', icon: Icons.people_alt),
-              _StoryBubble(label: 'Live', icon: Icons.wifi_tethering),
-              _StoryBubble(label: 'Friends', icon: Icons.favorite),
-            ],
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF21103D), vibeBlack, Color(0xFF100B1D)],
           ),
         ),
-        const SizedBox(height: 18),
-        const _PostCard(
-          name: 'VIBE-Social',
-          handle: '@vibesocial',
-          caption: 'Welcome to a new place to connect and share your creativity.',
-          icon: Icons.graphic_eq,
-          tag: 'Welcome post',
-        ),
-        const SizedBox(height: 14),
-        const _PostCard(
-          name: 'Creator spotlight',
-          handle: '@creators',
-          caption: 'Your next favourite song, video or creator could be one post away.',
-          icon: Icons.play_circle_fill_rounded,
-          tag: 'Discover',
-        ),
-      ],
-    );
-  }
-}
-
-class _StoryBubble extends StatelessWidget {
-  const _StoryBubble({required this.label, required this.icon});
-  final String label;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(right: 16),
-      child: Column(
-        children: [
-          CircleAvatar(
-            radius: 29,
-            backgroundColor: scheme.primaryContainer,
-            child: Icon(icon, color: scheme.onPrimaryContainer, size: 27),
-          ),
-          const SizedBox(height: 7),
-          Text(label, style: Theme.of(context).textTheme.labelSmall),
-        ],
-      ),
-    );
-  }
-}
-
-class _PostCard extends StatelessWidget {
-  const _PostCard({
-    required this.name,
-    required this.handle,
-    required this.caption,
-    required this.icon,
-    required this.tag,
-  });
-
-  final String name;
-  final String handle;
-  final String caption;
-  final IconData icon;
-  final String tag;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircleAvatar(
-                  backgroundColor: scheme.secondaryContainer,
-                  child: Icon(Icons.person, color: scheme.onSecondaryContainer),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      Text(handle, style: Theme.of(context).textTheme.bodySmall),
+                const Spacer(),
+                Container(
+                  height: 112,
+                  width: 112,
+                  decoration: BoxDecoration(
+                    color: vibePurple.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(color: vibePurple, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: vibePurple.withValues(alpha: 0.25),
+                        blurRadius: 30,
+                      ),
                     ],
                   ),
+                  child: const Icon(Icons.play_arrow_rounded,
+                      size: 76, color: Colors.white),
                 ),
-                const Icon(Icons.more_horiz),
+                const SizedBox(height: 28),
+                const Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                      text: 'VIBE-',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 38,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.5,
+                      ),
+                    ),
+                    TextSpan(
+                      text: 'Social',
+                      style: TextStyle(
+                        color: vibeLightPurple,
+                        fontSize: 38,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.5,
+                      ),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'YOUR VIBE. YOUR WORLD.',
+                  style: TextStyle(
+                    color: vibeLightPurple,
+                    letterSpacing: 3,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+                const Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: vibePurple,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const AuthScreen()),
+                    ),
+                    child: const Text('Get started',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'MADE BY LOVE PEE',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    letterSpacing: 2.2,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 18),
               ],
             ),
-            const SizedBox(height: 14),
-            Text(caption),
-            const SizedBox(height: 14),
-            Container(
-              height: 170,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                gradient: LinearGradient(
-                  colors: [scheme.primaryContainer, scheme.tertiaryContainer],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 48, color: scheme.onPrimaryContainer),
-                  const SizedBox(height: 8),
-                  Text(tag, style: TextStyle(
-                    color: scheme.onPrimaryContainer,
-                    fontWeight: FontWeight.w700,
-                  )),
-                ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AuthScreen extends StatefulWidget {
+  const AuthScreen({super.key});
+
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State<AuthScreen> {
+  bool usePhone = false;
+  bool isLogin = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: vibeBlack,
+        title: const Text('VIBE-Social'),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const SizedBox(height: 20),
+            Text(
+              isLogin ? 'Welcome back!' : 'Join the VIBE',
+              style: const TextStyle(
+                  fontSize: 30, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            const Text('Connect, create and share your world.',
+                style: TextStyle(color: Colors.white70)),
+            const SizedBox(height: 28),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('Email')),
+                ButtonSegment(value: true, label: Text('Phone')),
+              ],
+              selected: {usePhone},
+              onSelectionChanged: (value) =>
+                  setState(() => usePhone = value.first),
+            ),
+            const SizedBox(height: 22),
+            TextField(
+              keyboardType: usePhone
+                  ? TextInputType.phone
+                  : TextInputType.emailAddress,
+              decoration: InputDecoration(
+                labelText: usePhone ? 'Phone number' : 'Email address',
+                prefixIcon: Icon(
+                    usePhone ? Icons.phone_outlined : Icons.email_outlined),
+                filled: true,
+                fillColor: vibeSurface,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14)),
               ),
             ),
-            const SizedBox(height: 12),
-            const Row(
-              children: [
-                Icon(Icons.favorite_border, size: 21),
-                SizedBox(width: 6),
-                Text('Like'),
-                SizedBox(width: 22),
-                Icon(Icons.mode_comment_outlined, size: 21),
-                SizedBox(width: 6),
-                Text('Comment'),
-                Spacer(),
-                Icon(Icons.share_outlined, size: 21),
-              ],
+            const SizedBox(height: 16),
+            const TextField(
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: 'Password',
+                prefixIcon: Icon(Icons.lock_outline),
+                filled: true,
+                fillColor: vibeSurface,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(14))),
+              ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              height: 52,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: vibePurple,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () => Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MainNavigation()),
+                  (route) => false,
+                ),
+                child: Text(isLogin ? 'Log in' : 'Create account',
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+              ),
+            ),
+            TextButton(
+              onPressed: () => setState(() => isLogin = !isLogin),
+              child: Text(isLogin
+                  ? 'New to VIBE-Social? Create an account'
+                  : 'Already have an account? Log in'),
+            ),
+            const SizedBox(height: 24),
+            const Center(
+              child: Text('MADE BY LOVE PEE',
+                  style: TextStyle(
+                      color: vibeLightPurple,
+                      letterSpacing: 2,
+                      fontSize: 11)),
             ),
           ],
         ),
@@ -289,30 +253,287 @@ class _PostCard extends StatelessWidget {
   }
 }
 
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({required this.title, required this.icon});
-  final String title;
-  final IconData icon;
+class MainNavigation extends StatefulWidget {
+  const MainNavigation({super.key});
+
+  @override
+  State<MainNavigation> createState() => _MainNavigationState();
+}
+
+class _MainNavigationState extends State<MainNavigation> {
+  int selectedIndex = 0;
+
+  final pages = const [
+    VideoFeedScreen(),
+    DiscoverScreen(),
+    CreateScreen(),
+    InboxScreen(),
+    ProfileScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 54, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(height: 12),
-          Text(title, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 6),
-          const Text('This section is part of the VIBE-Social build plan.'),
+    return Scaffold(
+      body: IndexedStack(index: selectedIndex, children: pages),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: vibeBlack,
+        indicatorColor: vibePurple.withValues(alpha: 0.25),
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (index) =>
+            setState(() => selectedIndex = index),
+        destinations: const [
+          NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Home'),
+          NavigationDestination(
+              icon: Icon(Icons.search), label: 'Discover'),
+          NavigationDestination(
+              icon: Icon(Icons.add_box_outlined), label: 'Create'),
+          NavigationDestination(
+              icon: Icon(Icons.chat_bubble_outline), label: 'Inbox'),
+          NavigationDestination(
+              icon: Icon(Icons.person_outline), label: 'Profile'),
         ],
       ),
     );
   }
 }
 
-class _TabInfo {
-  const _TabInfo(this.label, this.icon);
-  final String label;
+class VideoFeedScreen extends StatefulWidget {
+  const VideoFeedScreen({super.key});
+
+  @override
+  State<VideoFeedScreen> createState() => _VideoFeedScreenState();
+}
+
+class _VideoFeedScreenState extends State<VideoFeedScreen> {
+  int currentVideo = 0;
+  final captions = [
+    'Welcome to your new VIBE. ✨',
+    'Create something amazing today. 💜',
+    'Share your world with everyone.',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: GestureDetector(
+        onVerticalDragEnd: (details) {
+          setState(() {
+            currentVideo = (currentVideo + 1) % captions.length;
+          });
+        },
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFF281348),
+                    Color(0xFF100D1A),
+                    Color(0xFF050408),
+                  ],
+                ),
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Icon(Icons.play_circle_outline,
+                        size: 82, color: Colors.white70),
+                    SizedBox(height: 12),
+                    Text('Your video feed starts here',
+                        style: TextStyle(
+                            color: Colors.white70, fontSize: 16)),
+                    SizedBox(height: 6),
+                    Text('Video playback will be added next',
+                        style: TextStyle(
+                            color: vibeLightPurple, fontSize: 12)),
+                  ],
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 90),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Center(
+                      child: Text('VIBE-Social',
+                          style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white)),
+                    ),
+                    const Spacer(),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('@vibe_creator',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold)),
+                              const SizedBox(height: 8),
+                              Text(captions[currentVideo],
+                                  style: const TextStyle(fontSize: 15)),
+                              const SizedBox(height: 8),
+                              const Text('♪ Original sound - VIBE-Social',
+                                  style: TextStyle(fontSize: 12)),
+                            ],
+                          ),
+                        ),
+                        const Column(
+                          children: [
+                            _FeedAction(
+                                icon: Icons.favorite,
+                                label: 'Like',
+                                color: Colors.pinkAccent),
+                            SizedBox(height: 18),
+                            _FeedAction(
+                                icon: Icons.mode_comment_outlined,
+                                label: 'Comment'),
+                            SizedBox(height: 18),
+                            _FeedAction(
+                                icon: Icons.share_outlined,
+                                label: 'Share'),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FeedAction extends StatelessWidget {
   final IconData icon;
+  final String label;
+  final Color color;
+
+  const _FeedAction({
+    required this.icon,
+    required this.label,
+    this.color = Colors.white,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: color, size: 30),
+        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(fontSize: 10)),
+      ],
+    );
+  }
+}
+
+class DiscoverScreen extends StatelessWidget {
+  const DiscoverScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const _SimplePage(
+      title: 'Discover',
+      message: 'Find creators and videos you love.',
+      icon: Icons.explore_outlined,
+    );
+  }
+}
+
+class CreateScreen extends StatelessWidget {
+  const CreateScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const _SimplePage(
+      title: 'Create',
+      message: 'Video recording and upload will be added next.',
+      icon: Icons.add_circle_outline,
+    );
+  }
+}
+
+class InboxScreen extends StatelessWidget {
+  const InboxScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const _SimplePage(
+      title: 'Inbox',
+      message: 'Your conversations will appear here.',
+      icon: Icons.chat_bubble_outline,
+    );
+  }
+}
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const _SimplePage(
+      title: 'Your profile',
+      message: 'Your creator profile will appear here.',
+      icon: Icons.person_outline,
+    );
+  }
+}
+
+class _SimplePage extends StatelessWidget {
+  final String title;
+  final String message;
+  final IconData icon;
+
+  const _SimplePage({
+    required this.title,
+    required this.message,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 64, color: vibeLightPurple),
+              const SizedBox(height: 18),
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 26, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Text(message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70)),
+              const SizedBox(height: 28),
+              const Text('MADE BY LOVE PEE',
+                  style: TextStyle(
+                      color: vibeLightPurple,
+                      letterSpacing: 2,
+                      fontSize: 11)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
